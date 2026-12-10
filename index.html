@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>আমার ডায়েরি — নোট, ডায়েরি ও ভয়েস অ্যালার্ম</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- হেডার -->
+  <header class="app-header">
+    <div class="header-top">
+      <h1>📔 আমার ডায়েরি</h1>
+      <div class="user-actions">
+        <span id="user-name">স্বাগতম</span>
+        <button id="logout-btn" class="btn-outline" title="লগআউট">লগআউট</button>
+      </div>
+    </div>
+    <!-- ব্রাউজারে অডিও ও ভয়েস পারমিশন সক্রিয় করার বাটন -->
+    <div class="voice-banner">
+      <button id="enable-voice-btn" class="btn-voice">🔔 অ্যালার্ম ও ভয়েস সক্রিয় করুন</button>
+      <span id="voice-status" class="status-badge">নিষ্ক্রিয়</span>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ১. দ্রুত নোট (Notes Vault - সবার আগে) -->
+    <section class="card" id="notes-section">
+      <h2>📝 দ্রুত নোট (Notes Vault)</h2>
+      <form id="note-form" class="form-group">
+        <input type="text" id="note-title" placeholder="নোটের শিরোনাম (যেমন: জরুরি ফোন নম্বর বা বাজারের লিস্ট)" required>
+        <textarea id="note-content" rows="3" placeholder="বিস্তারিত নোট লিখুন..." required></textarea>
+        <button type="submit" class="btn-primary">নোট সেভ করুন</button>
+      </form>
+      <div id="notes-list" class="item-list"></div>
+    </section>
+
+    <!-- ২. দৈনন্দিন ডায়েরি -->
+    <section class="card" id="diary-section">
+      <h2>📖 দৈনন্দিন ডায়েরি</h2>
+      <form id="diary-form" class="form-group">
+        <input type="date" id="diary-date" required>
+        <textarea id="diary-entry" rows="4" placeholder="আজকের দিনের উল্লেখযোগ্য ঘটনা বা অনুভূতি লিখুন..." required></textarea>
+        <button type="submit" class="btn-primary">ডায়েরিতে যোগ করুন</button>
+      </form>
+      <div id="diary-list" class="item-list"></div>
+    </section>
+
+    <!-- ৩. রুটিন ও ভয়েস অ্যালার্ম -->
+    <section class="card" id="alarm-section">
+      <h2>⏰ রুটিন ও ভয়েস অ্যালার্ম</h2>
+      <form id="alarm-form" class="form-group">
+        <input type="text" id="task-title" placeholder="কাজের নাম (যেমন: ওষুধ খাওয়া বা ক্লাসের প্রস্তুতি)" required>
+        <div class="row-inputs">
+          <input type="time" id="task-time" required>
+          <label class="checkbox-label">
+            <input type="checkbox" id="voice-alert" checked> ভয়েস দিয়ে বলবে
+          </label>
+        </div>
+        <button type="submit" class="btn-primary">অ্যালার্ম সেট করুন</button>
+      </form>
+      <div id="alarm-list" class="item-list"></div>
+    </section>
+
+  </main>
+
+  <!-- অ্যালার্ম বাজার সময় পপ-আপ মোডাল -->
+  <div id="alarm-modal" class="modal hidden">
+    <div class="modal-content">
+      <h3>⏰ কাজের সময় হয়েছে!</h3>
+      <p id="modal-task-text"></p>
+      <button id="stop-alarm-btn" class="btn-danger">অ্যালার্ম বন্ধ করুন</button>
+    </div>
+  </div>
+
+  <!-- জাভাস্ক্রিপ্ট মডিউল -->
+  <script type="module" src="js/firebase-config.js"></script>
+  <script type="module" src="js/auth.js"></script>
+  <script type="module" src="js/notes.js"></script>
+  <script type="module" src="js/alarm-voice.js"></script>
+
+  <!-- PWA Service Worker রেজিস্ট্রেশন -->
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(console.error);
+    }
+  </script>
+</body>
+</html>

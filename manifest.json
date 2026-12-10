@@ -1,0 +1,16 @@
+{
+  "name": "আমার ডায়েরি — নোট ও ভয়েস অ্যালার্ম",
+  "short_name": "আমার ডায়েরি",
+  "description": "দৈনন্দিন জীবনের ডায়েরি, দ্রুত নোট এবং ভয়েস অ্যালার্ম অ্যাপ",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#f4f7f6",
+  "theme_color": "#1e6091",
+  "icons": [
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
