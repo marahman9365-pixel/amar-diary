@@ -1,4 +1,4 @@
-// js/alarm-voice.js
+cat << 'EOF' > ~/amar-diary/js/alarm-voice.js
 import { auth, db } from "./firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
@@ -15,6 +15,9 @@ let currentUser = null;
 let audioCtx = null;
 let alarmInterval = null;
 
+const alarmAudio = new Audio("./assets/alarm.mp3");
+alarmAudio.preload = "auto";
+
 const enableVoiceBtn = document.getElementById("enable-voice-btn");
 const voiceStatus = document.getElementById("voice-status");
 const alarmForm = document.getElementById("alarm-form");
@@ -22,6 +25,19 @@ const alarmList = document.getElementById("alarm-list");
 const alarmModal = document.getElementById("alarm-modal");
 const modalTaskText = document.getElementById("modal-task-text");
 const stopAlarmBtn = document.getElementById("stop-alarm-btn");
+
+function unlockAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume();
+  }
+  alarmAudio.play().then(() => {
+    alarmAudio.pause();
+    alarmAudio.currentTime = 0;
+  }).catch(() => {});
+}
 
 onAuthStateChanged(auth, (user) => {
   if (!user) return;
@@ -35,14 +51,8 @@ onAuthStateChanged(auth, (user) => {
   });
 });
 
-// ব্রাউজারে অডিও ও ভয়েস পারমিশন সক্রিয় করা
 enableVoiceBtn.addEventListener("click", () => {
-  if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  }
-  if (audioCtx.state === "suspended") {
-    audioCtx.resume();
-  }
+  unlockAudio();
   if ("Notification" in window && Notification.permission !== "granted") {
     Notification.requestPermission();
   }
@@ -62,24 +72,34 @@ function speakBangla(text) {
   window.speechSynthesis.speak(utterance);
 }
 
-function playAlarmBeep() {
-  if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  }
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-  gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start();
-  setTimeout(() => osc.stop(), 600);
+function playFallbackBeep() {
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    setTimeout(() => osc.stop(), 600);
+  } catch (e) {}
 }
 
-// নতুন অ্যালার্ম Firestore-এ সেভ করা
+function playAlarmSound() {
+  alarmAudio.currentTime = 0;
+  alarmAudio.play().catch(() => {
+    playFallbackBeep();
+  });
+}
+
 alarmForm.addEventListener("submit", async (e) => {
   e.preventDefault();
+  unlockAudio();
   if (!currentUser) return;
   const title = document.getElementById("task-title").value.trim();
   const time = document.getElementById("task-time").value;
@@ -110,9 +130,20 @@ function renderAlarms() {
         <h4>⏰ ${alarm.time} — ${alarm.title}</h4>
         <p>${alarm.useVoice ? "🗣️ ভয়েস অ্যালার্ট চালু" : "🔔 শুধু অ্যালার্ম টোন"}</p>
       </div>
-      <button class="delete-btn" data-id="${alarm.id}">মুছুন</button>
+      <div style="display:flex; gap:6px;">
+        <button class="test-btn" data-id="${alarm.id}" style="background:#2a9d8f; color:#fff; border:none; padding:6px 10px; border-radius:6px; cursor:pointer;">টেস্ট</button>
+        <button class="delete-btn" data-id="${alarm.id}">মুছুন</button>
+      </div>
     `;
     alarmList.appendChild(div);
+  });
+
+  document.querySelectorAll("#alarm-list .test-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      unlockAudio();
+      const target = alarms.find((a) => a.id === e.target.dataset.id);
+      if (target) triggerAlarm(target);
+    });
   });
 
   document.querySelectorAll("#alarm-list .delete-btn").forEach((btn) => {
@@ -123,25 +154,34 @@ function renderAlarms() {
   });
 }
 
-// প্রতি ২ সেকেন্ড পরপর সময় চেক করা
+function getLocalTodayStr(now) {
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
 setInterval(() => {
   if (!currentUser) return;
   const now = new Date();
   const currentHHMM = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-  const todayStr = now.toISOString().split("T")[0];
+  const todayStr = getLocalTodayStr(now);
 
   alarms.forEach(async (alarm) => {
     if (alarm.time === currentHHMM && alarm.triggeredToday !== todayStr) {
       alarm.triggeredToday = todayStr;
-      await updateDoc(doc(db, "users", currentUser.uid, "alarms", alarm.id), {
-        triggeredToday: todayStr
-      });
+      try {
+        await updateDoc(doc(db, "users", currentUser.uid, "alarms", alarm.id), {
+          triggeredToday: todayStr
+        });
+      } catch (e) {}
       triggerAlarm(alarm);
     }
   });
-}, 2000);
+}, 1500);
 
 function triggerAlarm(alarm) {
+  clearInterval(alarmInterval);
   modalTaskText.textContent = `এখন আপনার "${alarm.title}"-এর সময় হয়েছে (${alarm.time})।`;
   alarmModal.classList.remove("hidden");
 
@@ -152,20 +192,23 @@ function triggerAlarm(alarm) {
   }
 
   const ringLoop = () => {
-    playAlarmBeep();
+    playAlarmSound();
     if (alarm.useVoice) {
       setTimeout(() => {
         speakBangla(`সময় হয়েছে। আপনার কাজ: ${alarm.title}`);
-      }, 700);
+      }, 900);
     }
   };
 
   ringLoop();
-  alarmInterval = setInterval(ringLoop, 4500);
+  alarmInterval = setInterval(ringLoop, 5000);
 }
 
 stopAlarmBtn.addEventListener("click", () => {
   clearInterval(alarmInterval);
+  alarmAudio.pause();
+  alarmAudio.currentTime = 0;
   window.speechSynthesis.cancel();
   alarmModal.classList.add("hidden");
 });
+EOF
