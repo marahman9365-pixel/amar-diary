@@ -390,3 +390,11 @@ input:focus, textarea:focus, select:focus {
 .fs-meta { font-size: 0.82rem; color: var(--muted); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
 .expand-bar { display: flex; justify-content: flex-end; margin-bottom: -4px; }
 .btn-expand { background: #eef4f8; color: var(--primary-dark); border: 1px solid #c5d9e8; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+
+.img-upload-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.btn-img-pick { background: #eef4f8; color: var(--primary-dark); border: 1px dashed var(--primary); padding: 7px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.img-preview-box { position: relative; display: inline-block; margin-top: 6px; }
+.img-preview-box img { max-width: 120px; max-height: 90px; border-radius: 8px; border: 1px solid var(--border); object-fit: cover; }
+.remove-img-btn { position: absolute; top: -6px; right: -6px; background: var(--danger); color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 0.75rem; cursor: pointer; font-weight: bold; }
+.note-card-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; margin-top: 8px; border: 1px solid var(--border); cursor: pointer; }
+.fs-read-img { width: 100%; max-height: 60vh; object-fit: contain; border-radius: 8px; margin-bottom: 12px; background: #f8fafc; }
