@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>আমার ডায়েরি</title>
+  <title>আমার ডায়েরি — প্রো</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -21,14 +21,29 @@
       <span id="voice-status" class="status-badge">নিষ্ক্রিয়</span>
     </div>
   </header>
+
   <main class="container">
+    <!-- ১. দ্রুত নোট (Notes Vault) -->
     <section class="card" id="notes-section">
-      <h2>📝 দ্রুত নোট (Notes Vault)</h2>
-      <div class="folder-create-bar">
-        <input type="text" id="new-folder-name" placeholder="নতুন ফোল্ডারের নাম...">
-        <button type="button" id="add-folder-btn" class="btn-secondary">+ ফোল্ডার</button>
+      <div class="section-head">
+        <h2>📝 দ্রুত নোট (Notes Vault)</h2>
+        <button type="button" id="manage-folders-btn" class="btn-mini">⚙️ ফোল্ডার ম্যানেজ</button>
       </div>
+
+      <!-- কাস্টম ফোল্ডার ম্যানেজমেন্ট বক্স -->
+      <div id="folder-manager-box" class="manager-box hidden">
+        <div class="folder-create-bar">
+          <input type="text" id="new-folder-name" placeholder="নতুন ফোল্ডারের নাম...">
+          <button type="button" id="add-folder-btn" class="btn-secondary">+ তৈরি</button>
+        </div>
+        <div id="custom-folder-list" class="custom-folder-list"></div>
+      </div>
+
+      <!-- সার্চ ও ফিল্টার -->
+      <input type="search" id="note-search" class="search-input" placeholder="🔍 নোট খুঁজুন (শিরোনাম বা লেখা)...">
       <div id="folder-tabs" class="folder-tabs"></div>
+
+      <!-- নোট ফর্ম -->
       <form id="note-form" class="form-group">
         <input type="hidden" id="edit-note-id">
         <div class="row-inputs">
@@ -43,40 +58,80 @@
       </form>
       <div id="notes-list" class="item-list"></div>
     </section>
+
+    <!-- ২. দৈনন্দিন ডায়েরি ও ভয়েস রিমাইন্ডার -->
     <section class="card" id="diary-section">
       <h2>📖 দৈনন্দিন ডায়েরি ও ভয়েস রিমাইন্ডার</h2>
       <form id="diary-form" class="form-group">
         <input type="hidden" id="edit-diary-id">
         <input type="date" id="diary-date" required>
-        <textarea id="diary-entry" rows="4" placeholder="আজকের দিনের ঘটনা বা কাজ লিখুন..." required></textarea>
+        <textarea id="diary-entry" rows="4" placeholder="আজকের দিনের ঘটনা, পরিকল্পনা বা কাজ লিখুন..." required></textarea>
+
         <div class="alarm-toggle-box">
           <label class="checkbox-label">
-            <input type="checkbox" id="enable-diary-alarm"> ⏰ এই ডায়েরির জন্য রিমাইন্ডার ও ভয়েস অ্যালার্ম সেট করুন
+            <input type="checkbox" id="enable-diary-alarm"> ⏰ রিমাইন্ডার ও ভয়েস অ্যালার্ম সেট করুন
           </label>
-          <div id="diary-alarm-fields" class="row-inputs hidden" style="margin-top:8px;">
-            <input type="time" id="diary-alarm-time">
-            <label class="checkbox-label">
-              <input type="checkbox" id="diary-voice-alert" checked> ভয়েস দিয়ে বলবে
+          <div id="diary-alarm-fields" class="hidden" style="margin-top:8px;">
+            <div class="row-inputs">
+              <input type="time" id="diary-alarm-time">
+              <select id="diary-repeat-mode" class="select-input">
+                <option value="once">শুধু ওই তারিখে</option>
+                <option value="daily">প্রতিদিন বাজবে</option>
+              </select>
+            </div>
+            <label class="checkbox-label" style="margin-top:8px;">
+              <input type="checkbox" id="diary-voice-alert" checked> 🗣️ বাংলা ভয়েসে পড়ে শোনাবে
             </label>
           </div>
         </div>
+
         <div class="form-actions">
           <button type="submit" id="save-diary-btn" class="btn-primary">ডায়েরি সেভ করুন</button>
           <button type="button" id="cancel-diary-edit" class="btn-cancel hidden">বাতিল</button>
         </div>
       </form>
+
+      <!-- ডায়েরি সার্চ ও তারিখ ফিল্টার -->
+      <div class="filter-bar">
+        <input type="search" id="diary-search" class="search-input" placeholder="🔍 ডায়েরির লেখা খুঁজুন...">
+        <input type="date" id="diary-filter-date" class="date-filter" title="তারিখ দিয়ে খুঁজুন">
+        <button type="button" id="clear-diary-filter" class="btn-mini">সব</button>
+      </div>
       <div id="diary-list" class="item-list"></div>
     </section>
+
+    <!-- ৩. ডাটা ব্যাকআপ ও রিস্টোর -->
+    <section class="card" id="backup-section">
+      <h2>💾 ডাটা ব্যাকআপ ও রিস্টোর</h2>
+      <p class="backup-note">সব ফোল্ডার, নোট ও ডায়েরি ফোনে সংরক্ষণ করুন বা অন্য ফোনে রিস্টোর করুন।</p>
+      <div class="form-actions">
+        <button type="button" id="export-backup-btn" class="btn-secondary" style="padding:10px; flex:1;">⬇️ ব্যাকআপ ডাউনলোড</button>
+        <label class="btn-primary" style="text-align:center; cursor:pointer; flex:1;">
+          ⬆️ ব্যাকআপ রিস্টোর <input type="file" id="import-backup-input" accept=".json" class="hidden">
+        </label>
+      </div>
+    </section>
   </main>
+
+  <!-- অ্যালার্ম ও স্নুজ মোডাল -->
   <div id="alarm-modal" class="modal hidden">
     <div class="modal-content">
       <h3>⏰ কাজের সময় হয়েছে!</h3>
-      <p id="modal-task-text"></p>
-      <button id="stop-alarm-btn" class="btn-danger">অ্যালার্ম বন্ধ করুন</button>
+      <p id="modal-task-text" style="margin:10px 0;"></p>
+      <div class="form-actions" style="justify-content:center;">
+        <button id="snooze-alarm-btn" class="btn-voice" style="padding:10px 14px;">💤 ৫ মিনিট স্নুজ</button>
+        <button id="stop-alarm-btn" class="btn-danger" style="margin-top:0;">বন্ধ করুন</button>
+      </div>
     </div>
   </div>
+
   <script type="module" src="js/firebase-config.js"></script>
   <script type="module" src="js/auth.js"></script>
   <script type="module" src="js/notes.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").then((r) => r.update()).catch(() => {});
+    }
+  </script>
 </body>
 </html>

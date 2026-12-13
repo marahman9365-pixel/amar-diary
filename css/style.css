@@ -368,3 +368,15 @@ input:focus, textarea:focus, select:focus {
   max-width: 340px;
   width: 90%;
 }
+
+.section-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--bg); padding-bottom: 6px; margin-bottom: 12px; }
+.section-head h2 { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.btn-mini { background: #e9eef2; color: var(--primary-dark); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.manager-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 12px; }
+.custom-folder-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.custom-folder-row { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); font-size: 0.85rem; }
+.search-input { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; margin-bottom: 10px; background: #fafafa; }
+.filter-bar { display: flex; gap: 6px; margin-top: 14px; align-items: center; }
+.filter-bar .search-input { margin-bottom: 0; flex: 1; }
+.date-filter { max-width: 135px; padding: 7px 8px !important; font-size: 0.82rem !important; }
+.backup-note { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
