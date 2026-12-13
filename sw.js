@@ -1,4 +1,4 @@
-const CACHE_NAME = "amar-diary-v7";
+const CACHE_NAME = "amar-diary-v8";
 const ASSETS = [
   "./",
   "./index.html",

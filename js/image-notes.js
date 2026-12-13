@@ -9,7 +9,16 @@ if (form && box) {
   bar.style.flexDirection = "column";
   bar.style.alignItems = "flex-start";
   bar.innerHTML = `
-    <label class="btn-img-pick">🖼️ একাধিক ছবি যুক্ত করুন<input type="file" id="note-img-in" accept="image/*" multiple class="hidden"></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <label class="btn-img-pick" style="background:#e6f4ea;border-color:#2a9d8f;color:#1b4332;">
+        📷 ক্যামেরা (লাইভ ছবি)
+        <input type="file" id="note-cam-in" accept="image/*" capture="environment" class="hidden">
+      </label>
+      <label class="btn-img-pick">
+        🖼️ গ্যালারি (একাধিক)
+        <input type="file" id="note-img-in" accept="image/*" multiple class="hidden">
+      </label>
+    </div>
     <div id="note-img-grid" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;"></div>`;
   box.parentNode.insertBefore(bar, box.nextSibling);
 
@@ -28,15 +37,8 @@ if (form && box) {
     });
   };
 
-  const clearImgs = () => {
-    pendingImgs = [];
-    document.getElementById("note-img-in").value = "";
-    renderPreviews();
-  };
-
-  document.getElementById("note-img-in").onchange = (e) => {
-    const files = Array.from(e.target.files || []);
-    files.forEach((f) => {
+  const processFiles = (fileList) => {
+    Array.from(fileList || []).forEach((f) => {
       const r = new FileReader();
       r.onload = (ev) => {
         const img = new Image();
@@ -57,10 +59,25 @@ if (form && box) {
       };
       r.readAsDataURL(f);
     });
+  };
+
+  const clearImgs = () => {
+    pendingImgs = [];
+    document.getElementById("note-cam-in").value = "";
+    document.getElementById("note-img-in").value = "";
+    renderPreviews();
+  };
+
+  document.getElementById("note-cam-in").onchange = (e) => {
+    processFiles(e.target.files);
     e.target.value = "";
   };
 
-  // ফর্ম রিসেট হওয়ার আগেই (capture phase: true) ছবিগুলো সেভ করা
+  document.getElementById("note-img-in").onchange = (e) => {
+    processFiles(e.target.files);
+    e.target.value = "";
+  };
+
   form.addEventListener("submit", () => {
     if (!pendingImgs.length) return;
     const t = document.getElementById("note-title").value.trim();
