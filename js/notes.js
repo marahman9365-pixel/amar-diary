@@ -2,12 +2,19 @@ import { auth, db } from "./firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-let currentUser = null, allNotes = [], allDiaries = [], activeFolder = "সব";
-let customFolders = ["সাধারণ", "মাদরাসা", "IELTS", "জরুরি"];
+let currentUser = null, activeFolder = "সব";
+let customFolders = JSON.parse(localStorage.getItem("ad_folders") || '["সাধারণ", "মাদরাসা", "IELTS", "জরুরি"]');
+let allNotes = JSON.parse(localStorage.getItem("ad_notes") || "[]");
+let allDiaries = JSON.parse(localStorage.getItem("ad_diaries") || "[]");
 let audioCtx = null, alarmInterval = null;
 const alarmAudio = new Audio("./assets/alarm.mp3");
 
 const $ = (id) => document.getElementById(id);
+const saveLocal = () => {
+  localStorage.setItem("ad_folders", JSON.stringify(customFolders));
+  localStorage.setItem("ad_notes", JSON.stringify(allNotes));
+  localStorage.setItem("ad_diaries", JSON.stringify(allDiaries));
+};
 const todayStr = () => {
   const n = new Date();
   return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
@@ -36,13 +43,17 @@ function renderFolders() {
     tabs.appendChild(b);
   });
 }
+
 renderFolders();
+renderNotes();
+renderDiaries();
 
 $("add-folder-btn").onclick = () => {
   const name = $("new-folder-name").value.trim();
   if (!name) return alert("নতুন ফোল্ডারের নাম লিখুন।");
   if (!customFolders.includes(name)) {
     customFolders.push(name);
+    saveLocal();
     if (currentUser) addDoc(collection(db, "users", currentUser.uid, "folders"), { name }).catch(() => {});
   }
   activeFolder = name;
@@ -98,32 +109,50 @@ async function shareText(title, body) {
   if (navigator.share) { try { await navigator.share({ title, text }); return; } catch (e) {} }
   try { await navigator.clipboard.writeText(text); alert("লেখাটি কপি হয়েছে!"); } catch (e) { alert(text); }
 }
+
 onAuthStateChanged(auth, (user) => {
   if (!user) return;
   currentUser = user;
   onSnapshot(collection(db, "users", user.uid, "folders"), (s) => {
     s.forEach((d) => { const f = d.data().name; if (f && !customFolders.includes(f)) customFolders.push(f); });
+    saveLocal();
     renderFolders();
-  });
+  }, () => {});
   onSnapshot(collection(db, "users", user.uid, "notes"), (s) => {
-    allNotes = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-    renderFolders();
-    renderNotes();
-  });
+    if (!s.empty || allNotes.length === 0) {
+      allNotes = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      saveLocal();
+      renderFolders();
+      renderNotes();
+    }
+  }, () => {});
   onSnapshot(collection(db, "users", user.uid, "diaries"), (s) => {
-    allDiaries = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-    renderDiaries();
-  });
+    if (!s.empty || allDiaries.length === 0) {
+      allDiaries = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      saveLocal();
+      renderDiaries();
+    }
+  }, () => {});
 });
 
 $("note-form").onsubmit = async (e) => {
   e.preventDefault();
-  if (!currentUser) return;
   const title = $("note-title").value.trim(), content = $("note-content").value.trim(), folder = $("note-folder-select").value || "সাধারণ";
   if (!title || !content) return;
   const id = $("edit-note-id").value;
-  if (id) await updateDoc(doc(db, "users", currentUser.uid, "notes", id), { title, content, folder });
-  else await addDoc(collection(db, "users", currentUser.uid, "notes"), { title, content, folder, createdAtText: nowStr(), timestamp: Date.now() });
+  if (id) {
+    const idx = allNotes.findIndex((n) => n.id === id);
+    if (idx > -1) allNotes[idx] = { ...allNotes[idx], title, content, folder };
+    saveLocal(); renderFolders(); renderNotes();
+    if (currentUser) updateDoc(doc(db, "users", currentUser.uid, "notes", id), { title, content, folder }).catch(() => {});
+  } else {
+    const item = { id: "local_" + Date.now(), title, content, folder, createdAtText: nowStr(), timestamp: Date.now() };
+    allNotes.unshift(item);
+    saveLocal(); renderFolders(); renderNotes();
+    if (currentUser) {
+      addDoc(collection(db, "users", currentUser.uid, "notes"), { title, content, folder, createdAtText: item.createdAtText, timestamp: item.timestamp }).catch(() => {});
+    }
+  }
   $("note-form").reset();
   $("edit-note-id").value = "";
   $("save-note-btn").textContent = "নোট সেভ করুন";
@@ -149,7 +178,13 @@ function renderNotes() {
     div.innerHTML = `<div class="item-header"><div><h4>📌 ${n.title}</h4><div class="item-meta"><span class="folder-badge">📁 ${n.folder || "সাধারণ"}</span> 🕒 ${n.createdAtText || ""}</div></div></div><div class="list-item-body">${n.content}</div><div class="card-actions"><button type="button" class="action-btn edit-btn">✏️ এডিট</button><button type="button" class="action-btn share-btn">📤 শেয়ার</button><button type="button" class="action-btn delete-btn">🗑️ মুছুন</button></div>`;
     div.querySelector(".edit-btn").onclick = () => { $("edit-note-id").value = n.id; $("note-title").value = n.title; $("note-content").value = n.content; $("note-folder-select").value = n.folder || "সাধারণ"; $("save-note-btn").textContent = "নোট আপডেট করুন"; $("cancel-note-edit").classList.remove("hidden"); };
     div.querySelector(".share-btn").onclick = () => shareText("📌 " + n.title, n.content);
-    div.querySelector(".delete-btn").onclick = () => { if (confirm("মুছবেন?")) deleteDoc(doc(db, "users", currentUser.uid, "notes", n.id)); };
+    div.querySelector(".delete-btn").onclick = () => {
+      if (confirm("মুছবেন?")) {
+        allNotes = allNotes.filter((x) => x.id !== n.id);
+        saveLocal(); renderFolders(); renderNotes();
+        if (currentUser && !n.id.startsWith("local_")) deleteDoc(doc(db, "users", currentUser.uid, "notes", n.id)).catch(() => {});
+      }
+    };
     box.appendChild(div);
   });
 }
@@ -157,12 +192,22 @@ function renderNotes() {
 $("diary-form").onsubmit = async (e) => {
   e.preventDefault();
   unlockAudio();
-  if (!currentUser) return;
   const date = $("diary-date").value, entry = $("diary-entry").value.trim(), hasAlarm = $("enable-diary-alarm").checked;
   const alarmTime = hasAlarm ? $("diary-alarm-time").value : "", useVoice = hasAlarm ? $("diary-voice-alert").checked : false;
   const id = $("edit-diary-id").value;
-  if (id) await updateDoc(doc(db, "users", currentUser.uid, "diaries", id), { date, entry, hasAlarm, alarmTime, useVoice, triggeredToday: "" });
-  else await addDoc(collection(db, "users", currentUser.uid, "diaries"), { date, entry, hasAlarm, alarmTime, useVoice, triggeredToday: "", createdAtText: nowStr(), timestamp: Date.now() });
+  if (id) {
+    const idx = allDiaries.findIndex((d) => d.id === id);
+    if (idx > -1) allDiaries[idx] = { ...allDiaries[idx], date, entry, hasAlarm, alarmTime, useVoice, triggeredToday: "" };
+    saveLocal(); renderDiaries();
+    if (currentUser && !id.startsWith("local_")) updateDoc(doc(db, "users", currentUser.uid, "diaries", id), { date, entry, hasAlarm, alarmTime, useVoice, triggeredToday: "" }).catch(() => {});
+  } else {
+    const item = { id: "local_" + Date.now(), date, entry, hasAlarm, alarmTime, useVoice, triggeredToday: "", createdAtText: nowStr(), timestamp: Date.now() };
+    allDiaries.unshift(item);
+    saveLocal(); renderDiaries();
+    if (currentUser) {
+      addDoc(collection(db, "users", currentUser.uid, "diaries"), { date, entry, hasAlarm, alarmTime, useVoice, triggeredToday: "", createdAtText: item.createdAtText, timestamp: item.timestamp }).catch(() => {});
+    }
+  }
   $("diary-form").reset();
   $("edit-diary-id").value = "";
   $("diary-date").value = todayStr();
@@ -192,18 +237,24 @@ function renderDiaries() {
     if (div.querySelector(".test-btn")) div.querySelector(".test-btn").onclick = () => { unlockAudio(); triggerAlarm(d); };
     div.querySelector(".edit-btn").onclick = () => { $("edit-diary-id").value = d.id; $("diary-date").value = d.date; $("diary-entry").value = d.entry; $("enable-diary-alarm").checked = Boolean(d.hasAlarm); $("diary-alarm-fields").classList.toggle("hidden", !d.hasAlarm); if (d.hasAlarm) { $("diary-alarm-time").value = d.alarmTime || ""; $("diary-voice-alert").checked = d.useVoice !== false; } $("save-diary-btn").textContent = "ডায়েরি আপডেট করুন"; $("cancel-diary-edit").classList.remove("hidden"); };
     div.querySelector(".share-btn").onclick = () => shareText("📖 ডায়েরি (" + d.date + ")", d.entry);
-    div.querySelector(".delete-btn").onclick = () => { if (confirm("মুছবেন?")) deleteDoc(doc(db, "users", currentUser.uid, "diaries", d.id)); };
+    div.querySelector(".delete-btn").onclick = () => {
+      if (confirm("মুছবেন?")) {
+        allDiaries = allDiaries.filter((x) => x.id !== d.id);
+        saveLocal(); renderDiaries();
+        if (currentUser && !d.id.startsWith("local_")) deleteDoc(doc(db, "users", currentUser.uid, "diaries", d.id)).catch(() => {});
+      }
+    };
     box.appendChild(div);
   });
 }
 
 setInterval(() => {
-  if (!currentUser) return;
   const now = new Date(), hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`, today = todayStr();
   allDiaries.forEach((d) => {
     if (d.hasAlarm && d.alarmTime === hhmm && (!d.date || d.date === today) && d.triggeredToday !== today) {
       d.triggeredToday = today;
-      updateDoc(doc(db, "users", currentUser.uid, "diaries", d.id), { triggeredToday: today }).catch(() => {});
+      saveLocal();
+      if (currentUser && !d.id.startsWith("local_")) updateDoc(doc(db, "users", currentUser.uid, "diaries", d.id), { triggeredToday: today }).catch(() => {});
       triggerAlarm(d);
     }
   });
