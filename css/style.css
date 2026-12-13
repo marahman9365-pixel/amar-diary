@@ -107,6 +107,47 @@ body {
   padding-bottom: 6px;
 }
 
+.folder-create-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.btn-secondary {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.folder-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.folder-tab {
+  background: #e9eef2;
+  color: var(--primary-dark);
+  border: 1px solid var(--border);
+  padding: 5px 11px;
+  border-radius: 16px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.folder-tab.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
 .form-group {
   display: flex;
   flex-direction: column;
@@ -116,15 +157,23 @@ body {
 input[type="text"],
 input[type="date"],
 input[type="time"],
+select,
 textarea {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
   font-size: 0.95rem;
+  background: #fff;
 }
 
-input:focus, textarea:focus {
+.select-input {
+  max-width: 150px;
+  font-weight: 600;
+  color: var(--primary-dark);
+}
+
+input:focus, textarea:focus, select:focus {
   outline: none;
   border-color: var(--primary);
 }
@@ -132,18 +181,32 @@ input:focus, textarea:focus {
 .row-inputs {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+}
+
+.alarm-toggle-box {
+  background: #f0f7fa;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px dashed var(--primary);
 }
 
 .checkbox-label {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.9rem;
-  white-space: nowrap;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
 }
 
 .btn-primary {
+  flex: 1;
   background: var(--primary);
   color: #fff;
   border: none;
@@ -156,6 +219,16 @@ input:focus, textarea:focus {
 
 .btn-primary:hover {
   background: var(--primary-dark);
+}
+
+.btn-cancel {
+  background: #888;
+  color: #fff;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .btn-outline {
@@ -192,32 +265,91 @@ input:focus, textarea:focus {
   border-radius: 8px;
   border-left: 4px solid var(--accent);
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item-header {
+  display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
 }
 
-.list-item-content h4 {
+.item-header h4 {
   font-size: 0.98rem;
-  margin-bottom: 4px;
+  color: var(--primary-dark);
 }
 
-.list-item-content p {
-  font-size: 0.88rem;
+.item-meta {
+  font-size: 0.78rem;
   color: var(--muted);
+  margin-top: 2px;
+}
+
+.folder-badge {
+  display: inline-block;
+  background: #d8e8f2;
+  color: var(--primary-dark);
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+.alarm-badge {
+  display: inline-block;
+  background: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffeeba;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.list-item-body {
+  font-size: 0.9rem;
+  color: var(--text);
   white-space: pre-line;
 }
 
-.delete-btn {
-  background: none;
-  border: none;
-  color: var(--danger);
-  font-size: 0.85rem;
-  cursor: pointer;
-  font-weight: 600;
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px solid #e1e6ea;
+  padding-top: 8px;
 }
 
-/* মোডাল ডিজাইন */
+.action-btn {
+  background: #fff;
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-btn { color: var(--primary); }
+.share-btn { color: var(--accent); }
+.test-btn { color: #b56500; border-color: #f3c677; background: #fffdf5; }
+.delete-btn { color: var(--danger); }
+
+.empty-msg {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+  padding: 12px;
+}
+
+.hidden {
+  display: none !important;
+}
+
 .modal {
   position: fixed;
   inset: 0;
@@ -226,10 +358,6 @@ input:focus, textarea:focus {
   justify-content: center;
   align-items: center;
   z-index: 999;
-}
-
-.modal.hidden {
-  display: none;
 }
 
 .modal-content {

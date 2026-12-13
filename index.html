@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>আমার ডায়েরি — নোট, ডায়েরি ও ভয়েস অ্যালার্ম</title>
+  <title>আমার ডায়েরি — ফোল্ডার নোট, ডায়েরি ও ভয়েস অ্যালার্ম</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -18,7 +18,6 @@
         <button id="logout-btn" class="btn-outline" title="লগআউট">লগআউট</button>
       </div>
     </div>
-    <!-- ব্রাউজারে অডিও ও ভয়েস পারমিশন সক্রিয় করার বাটন -->
     <div class="voice-banner">
       <button id="enable-voice-btn" class="btn-voice">🔔 অ্যালার্ম ও ভয়েস সক্রিয় করুন</button>
       <span id="voice-status" class="status-badge">নিষ্ক্রিয়</span>
@@ -27,42 +26,64 @@
 
   <main class="container">
 
-    <!-- ১. দ্রুত নোট (Notes Vault - সবার আগে) -->
+    <!-- ১. ফোল্ডারভিত্তিক দ্রুত নোট (Notes Vault) -->
     <section class="card" id="notes-section">
       <h2>📝 দ্রুত নোট (Notes Vault)</h2>
+
+      <!-- নতুন ফোল্ডার তৈরির বার -->
+      <div class="folder-create-bar">
+        <input type="text" id="new-folder-name" placeholder="নতুন ফোল্ডারের নাম (যেমন: মাদরাসা, IELTS)">
+        <button type="button" id="add-folder-btn" class="btn-secondary">+ ফোল্ডার</button>
+      </div>
+
+      <!-- ফোল্ডার ফিল্টার ট্যাব -->
+      <div id="folder-tabs" class="folder-tabs"></div>
+
+      <!-- নোট লেখার ফর্ম -->
       <form id="note-form" class="form-group">
-        <input type="text" id="note-title" placeholder="নোটের শিরোনাম (যেমন: জরুরি ফোন নম্বর বা বাজারের লিস্ট)" required>
+        <input type="hidden" id="edit-note-id">
+        <div class="row-inputs">
+          <select id="note-folder-select" class="select-input" title="ফোল্ডার নির্বাচন করুন"></select>
+          <input type="text" id="note-title" placeholder="নোটের শিরোনাম..." required>
+        </div>
         <textarea id="note-content" rows="3" placeholder="বিস্তারিত নোট লিখুন..." required></textarea>
-        <button type="submit" class="btn-primary">নোট সেভ করুন</button>
+        <div class="form-actions">
+          <button type="submit" id="save-note-btn" class="btn-primary">নোট সেভ করুন</button>
+          <button type="button" id="cancel-note-edit" class="btn-cancel hidden">বাতিল</button>
+        </div>
       </form>
+
       <div id="notes-list" class="item-list"></div>
     </section>
 
-    <!-- ২. দৈনন্দিন ডায়েরি -->
+    <!-- ২. সমন্বিত দৈনন্দিন ডায়েরি ও ভয়েস অ্যালার্ম -->
     <section class="card" id="diary-section">
-      <h2>📖 দৈনন্দিন ডায়েরি</h2>
+      <h2>📖 দৈনন্দিন ডায়েরি ও ভয়েস রিমাইন্ডার</h2>
       <form id="diary-form" class="form-group">
+        <input type="hidden" id="edit-diary-id">
         <input type="date" id="diary-date" required>
-        <textarea id="diary-entry" rows="4" placeholder="আজকের দিনের উল্লেখযোগ্য ঘটনা বা অনুভূতি লিখুন..." required></textarea>
-        <button type="submit" class="btn-primary">ডায়েরিতে যোগ করুন</button>
-      </form>
-      <div id="diary-list" class="item-list"></div>
-    </section>
+        <textarea id="diary-entry" rows="4" placeholder="আজকের দিনের ঘটনা, পরিকল্পনা বা গুরুত্বপূর্ণ কাজ লিখুন..." required></textarea>
 
-    <!-- ৩. রুটিন ও ভয়েস অ্যালার্ম -->
-    <section class="card" id="alarm-section">
-      <h2>⏰ রুটিন ও ভয়েস অ্যালার্ম</h2>
-      <form id="alarm-form" class="form-group">
-        <input type="text" id="task-title" placeholder="কাজের নাম (যেমন: ওষুধ খাওয়া বা ক্লাসের প্রস্তুতি)" required>
-        <div class="row-inputs">
-          <input type="time" id="task-time" required>
+        <!-- ঐচ্ছিক অ্যালার্ম সেকশন -->
+        <div class="alarm-toggle-box">
           <label class="checkbox-label">
-            <input type="checkbox" id="voice-alert" checked> ভয়েস দিয়ে বলবে
+            <input type="checkbox" id="enable-diary-alarm"> ⏰ এই ডায়েরির জন্য রিমাইন্ডার ও ভয়েস অ্যালার্ম সেট করুন
           </label>
+          <div id="diary-alarm-fields" class="row-inputs hidden" style="margin-top:8px;">
+            <input type="time" id="diary-alarm-time">
+            <label class="checkbox-label">
+              <input type="checkbox" id="diary-voice-alert" checked> ভয়েস দিয়ে বলবে
+            </label>
+          </div>
         </div>
-        <button type="submit" class="btn-primary">অ্যালার্ম সেট করুন</button>
+
+        <div class="form-actions">
+          <button type="submit" id="save-diary-btn" class="btn-primary">ডায়েরি সেভ করুন</button>
+          <button type="button" id="cancel-diary-edit" class="btn-cancel hidden">বাতিল</button>
+        </div>
       </form>
-      <div id="alarm-list" class="item-list"></div>
+
+      <div id="diary-list" class="item-list"></div>
     </section>
 
   </main>
@@ -80,12 +101,11 @@
   <script type="module" src="js/firebase-config.js"></script>
   <script type="module" src="js/auth.js"></script>
   <script type="module" src="js/notes.js"></script>
-  <script type="module" src="js/alarm-voice.js"></script>
 
-  <!-- PWA Service Worker রেজিস্ট্রেশন -->
+  <!-- পুরোনো ক্যাশ পরিষ্কার করে নতুন Service Worker লোড -->
   <script>
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(console.error);
+      navigator.serviceWorker.register("./sw.js").then((reg) => reg.update()).catch(console.error);
     }
   </script>
 </body>
