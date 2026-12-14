@@ -11,11 +11,11 @@ if (form && box) {
   bar.innerHTML = `
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <label class="btn-img-pick" style="background:#e6f4ea;border-color:#2a9d8f;color:#1b4332;">
-        📷 ক্যামেরা (লাইভ ছবি)
+        📷 ক্যামেরা
         <input type="file" id="note-cam-in" accept="image/*" capture="environment" class="hidden">
       </label>
       <label class="btn-img-pick">
-        🖼️ গ্যালারি (একাধিক)
+        🖼️ গ্যালারি
         <input type="file" id="note-img-in" accept="image/*" multiple class="hidden">
       </label>
     </div>

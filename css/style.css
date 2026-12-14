@@ -398,3 +398,14 @@ input:focus, textarea:focus, select:focus {
 .remove-img-btn { position: absolute; top: -6px; right: -6px; background: var(--danger); color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 0.75rem; cursor: pointer; font-weight: bold; }
 .note-card-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; margin-top: 8px; border: 1px solid var(--border); cursor: pointer; }
 .fs-read-img { width: 100%; max-height: 60vh; object-fit: contain; border-radius: 8px; margin-bottom: 12px; background: #f8fafc; }
+
+.note-box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: -4px; }
+.field-hint { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+.view-control-bar { display: flex; gap: 8px; margin-top: 14px; align-items: center; }
+.btn-view-toggle { background: #eef4f8; color: var(--primary-dark); border: 1px solid #c5d9e8; padding: 9px 12px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.btn-view-toggle.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.view-dropdown { flex: 1; padding: 9px 10px !important; font-size: 0.88rem !important; font-weight: 600; }
+.diary-filter-row { display: flex; gap: 8px; margin-top: 14px; align-items: center; }
+.diary-search-wide { flex: 1.4; margin-bottom: 0 !important; min-width: 0; }
+.reminder-dropdown { flex: 1; padding: 9px 8px !important; font-size: 0.84rem !important; font-weight: 600; }
+.hidden { display: none !important; }

@@ -3,30 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>আমার ডায়েরি — প্রো</title>
+  <title>আমার ডায়েরি</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="app-header">
-    <div class="header-top">
+    <div class="header-top" style="margin-bottom:0;">
       <h1>📔 আমার ডায়েরি</h1>
       <div class="user-actions">
         <span id="user-name">স্বাগতম</span>
         <button id="logout-btn" class="btn-outline">লগআউট</button>
       </div>
     </div>
-    <div class="voice-banner">
-      <button id="enable-voice-btn" class="btn-voice">🔔 অ্যালার্ম ও ভয়েস সক্রিয় করুন</button>
-      <span id="voice-status" class="status-badge">নিষ্ক্রিয়</span>
-    </div>
   </header>
 
   <main class="container">
-    <!-- ১. দ্রুত নোট (Notes Vault) -->
+    <!-- ১. দ্রুত নোট -->
     <section class="card" id="notes-section">
       <div class="section-head">
-        <h2>📝 দ্রুত নোট (Notes Vault)</h2>
+        <h2>📝 দ্রুত নোট</h2>
         <button type="button" id="manage-folders-btn" class="btn-mini">⚙️ ফোল্ডার ম্যানেজ</button>
       </div>
 
@@ -39,7 +35,7 @@
         <div id="custom-folder-list" class="custom-folder-list"></div>
       </div>
 
-      <!-- সার্চ ও ফিল্টার -->
+      <!-- সার্চ ও সকল ফোল্ডার নির্দেশক -->
       <input type="search" id="note-search" class="search-input" placeholder="🔍 নোট খুঁজুন (শিরোনাম বা লেখা)...">
       <div id="folder-tabs" class="folder-tabs"></div>
 
@@ -50,13 +46,23 @@
           <select id="note-folder-select" class="select-input"></select>
           <input type="text" id="note-title" placeholder="নোটের শিরোনাম..." required>
         </div>
-        <textarea id="note-content" rows="3" placeholder="বিস্তারিত নোট লিখুন..." required></textarea>
+        <div class="note-box-header">
+          <span class="field-hint">বিস্তারিত নোট</span>
+          <button type="button" id="open-note-fs-btn" class="btn-expand">⛶ বড় বোর্ডে নোট লিখুন</button>
+        </div>
+        <textarea id="note-content" rows="4" placeholder="বিস্তারিত নোট লিখুন..." required></textarea>
         <div class="form-actions">
           <button type="submit" id="save-note-btn" class="btn-primary">নোট সেভ করুন</button>
           <button type="button" id="cancel-note-edit" class="btn-cancel hidden">বাতিল</button>
         </div>
       </form>
-      <div id="notes-list" class="item-list"></div>
+
+      <!-- সব নোট ও ফোল্ডার ফিল্টার বার (ডিফল্টভাবে লিস্ট হাইড থাকবে) -->
+      <div class="view-control-bar">
+        <button type="button" id="toggle-all-notes-btn" class="btn-view-toggle">📂 সব নোট</button>
+        <select id="view-folder-dropdown" class="select-input view-dropdown"></select>
+      </div>
+      <div id="notes-list" class="item-list hidden"></div>
     </section>
 
     <!-- ২. দৈনন্দিন ডায়েরি ও ভয়েস রিমাইন্ডার -->
@@ -64,7 +70,10 @@
       <h2>📖 দৈনন্দিন ডায়েরি ও ভয়েস রিমাইন্ডার</h2>
       <form id="diary-form" class="form-group">
         <input type="hidden" id="edit-diary-id">
-        <input type="date" id="diary-date" required>
+        <div class="row-inputs">
+          <input type="date" id="diary-date" style="flex:1;" required>
+          <button type="button" id="open-diary-fs-btn" class="btn-expand">⛶ বড় বোর্ডে ডায়েরি লিখুন</button>
+        </div>
         <textarea id="diary-entry" rows="4" placeholder="আজকের দিনের ঘটনা, পরিকল্পনা বা কাজ লিখুন..." required></textarea>
 
         <div class="alarm-toggle-box">
@@ -91,13 +100,17 @@
         </div>
       </form>
 
-      <!-- ডায়েরি সার্চ ও তারিখ ফিল্টার -->
-      <div class="filter-bar">
-        <input type="search" id="diary-search" class="search-input" placeholder="🔍 ডায়েরির লেখা খুঁজুন...">
-        <input type="date" id="diary-filter-date" class="date-filter" title="তারিখ দিয়ে খুঁজুন">
-        <button type="button" id="clear-diary-filter" class="btn-mini">সব</button>
+      <!-- প্রশস্ত সার্চ ও সব রিমাইন্ডার ড্রপডাউন -->
+      <div class="diary-filter-row">
+        <input type="search" id="diary-search" class="search-input diary-search-wide" placeholder="🔍 ডায়েরির লেখা খুঁজুন...">
+        <select id="diary-reminder-dropdown" class="select-input reminder-dropdown">
+          <option value="closed">📋 সব রিমাইন্ডার ▾</option>
+          <option value="all">সব ডায়েরি ও রিমাইন্ডার</option>
+          <option value="alarm_only">শুধু অ্যালার্মযুক্ত</option>
+          <option value="today">আজকের ডায়েরি</option>
+        </select>
       </div>
-      <div id="diary-list" class="item-list"></div>
+      <div id="diary-list" class="item-list hidden"></div>
     </section>
 
     <!-- ৩. ডাটা ব্যাকআপ ও রিস্টোর -->

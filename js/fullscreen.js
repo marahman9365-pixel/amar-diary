@@ -55,16 +55,7 @@ function openReadBoard(title, meta, body, onEdit) {
   board.classList.remove("hidden");
 }
 
-const addExpandBtn = (targetTextarea, labelText, handler) => {
-  if (!targetTextarea) return;
-  const bar = document.createElement("div");
-  bar.className = "expand-bar";
-  bar.innerHTML = `<button type="button" class="btn-expand">⛶ ${labelText}</button>`;
-  bar.querySelector("button").onclick = handler;
-  targetTextarea.parentNode.insertBefore(bar, targetTextarea);
-};
-
-addExpandBtn(document.getElementById("note-content"), "বড় বোর্ডে নোট লিখুন", () => {
+document.getElementById("open-note-fs-btn").onclick = () => {
   const tIn = document.getElementById("note-title");
   const cIn = document.getElementById("note-content");
   openWriteBoard({
@@ -80,9 +71,9 @@ addExpandBtn(document.getElementById("note-content"), "বড় বোর্ডে
       }
     }
   });
-});
+};
 
-addExpandBtn(document.getElementById("diary-entry"), "বড় বোর্ডে ডায়েরি লিখুন", () => {
+document.getElementById("open-diary-fs-btn").onclick = () => {
   const dIn = document.getElementById("diary-entry");
   const dateVal = document.getElementById("diary-date").value;
   openWriteBoard({
@@ -97,7 +88,7 @@ addExpandBtn(document.getElementById("diary-entry"), "বড় বোর্ডে 
       }
     }
   });
-});
+};
 
 const attachReadButtons = () => {
   document.querySelectorAll(".list-item").forEach((card) => {
@@ -119,6 +110,5 @@ const attachReadButtons = () => {
   });
 };
 
-const observer = new MutationObserver(attachReadButtons);
-observer.observe(document.body, { childList: true, subtree: true });
+new MutationObserver(attachReadButtons).observe(document.body, { childList: true, subtree: true });
 attachReadButtons();
